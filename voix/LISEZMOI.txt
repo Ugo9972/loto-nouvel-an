@@ -1,0 +1,97 @@
+Dossier des voix
+================
+
+Mets ici les 90 enregistrements, nommés 1.mp3 à 90.mp3.
+Au lancement, l appli les charge tous une fois et les garde pour le hors ligne.
+Un fichier manquant est remplacé par la voix de l appareil, sans bloquer le jeu.
+
+1.mp3	1. Le petit, il est tout seul
+2.mp3	2. Les amoureux
+3.mp3	3. En Champagne
+4.mp3	4. La chaise
+5.mp3	5. La pleine main
+6.mp3	6. La queue en l'air
+7.mp3	7. Le petit port de pêche
+8.mp3	8. La cacahuète
+9.mp3	9. Le facteur revient de tournée
+10.mp3	10. Disputez-vous !
+11.mp3	11. Les jambes de Mistinguett
+12.mp3	12. Lève la blouse
+13.mp3	13. Bonjour Thérèse
+14.mp3	14. La Grande Guerre
+15.mp3	15. Le fromage
+16.mp3	16. Les pois chiches
+17.mp3	17. Le clou et le marteau
+18.mp3	18. Les pompiers
+19.mp3	19. Saint-Joseph
+20.mp3	20. Sans eau
+21.mp3	21. La moutarde
+22.mp3	22. Les deux petits canards
+23.mp3	23. Comme ma tête, creuse
+24.mp3	24. Le réveillon
+25.mp3	25. La Noël
+26.mp3	26. Le pays du nougat
+27.mp3	27. Un jet
+28.mp3	28. Après l'heure
+29.mp3	29. Tête d'œuf
+30.mp3	30. Ni toi, ni moi
+31.mp3	31. Toulouse, la ville rose
+32.mp3	32. Le dentier
+33.mp3	33. L'âge du Christ
+34.mp3	34. L'Hérault
+35.mp3	35. Elle est vilaine
+36.mp3	36. Les congés payés
+37.mp3	37. La température du corps
+38.mp3	38. Misère, misère
+39.mp3	39. Le gardian
+40.mp3	40. L'homme fort
+41.mp3	41. Saint Hubert
+42.mp3	42. Les verts
+43.mp3	43. La liqueur espagnole
+44.mp3	44. Les deux chaises
+45.mp3	45. La moitié du fourbi
+46.mp3	46. La culotte à Charlotte
+47.mp3	47. Les pruneaux
+48.mp3	48. La truite et le champignon
+49.mp3	49. Le pays angevin
+50.mp3	50. Un trou dans la Manche
+51.mp3	51. Le pastis
+52.mp3	52. À la une
+53.mp3	53. La pointure à Gertrude
+54.mp3	54. Louis de Funès
+55.mp3	55. La musique d'Alès
+56.mp3	56. L'année des givrés
+57.mp3	57. Les bergamotes
+58.mp3	58
+59.mp3	59. Bienvenue chez les Ch'tis
+60.mp3	60. La retraite
+61.mp3	61. Il ne suffit pas de Calais
+62.mp3	62. Le Pas-de-Calais
+63.mp3	63. Le Clermontois
+64.mp3	64. Pas de Pau
+65.mp3	65. Les miracles
+66.mp3	66. Les deux queues sont en l'air
+67.mp3	67. Le Bas-Rhin
+68.mp3	68. Le Haut-Rhin
+69.mp3	69. Sous la couette
+70.mp3	70. L'année terrible
+71.mp3	71. Le marteau et le clou
+72.mp3	72. Les rillettes
+73.mp3	73. Les petits savoyards
+74.mp3	74. La dame de Haute-Savoie
+75.mp3	75. Les Parigots
+76.mp3	76. Tante Rose
+77.mp3	77. Les deux pioches
+78.mp3	78. Les Versaillais
+79.mp3	79. Le plus long
+80.mp3	80. Il est puni, dans le coin
+81.mp3	81. Le régiment
+82.mp3	82. Dans le pneu
+83.mp3	83. Saint-Tropez
+84.mp3	84. Le pont d'Avignon
+85.mp3	85. Le Vendée Globe
+86.mp3	86. Je sens que ça vient
+87.mp3	87. La porcelaine
+88.mp3	88. Les Vosges
+89.mp3	89. La mamé, elle n'est pas encore couchée
+90.mp3	90. Le papé, il n'est pas couché non plus

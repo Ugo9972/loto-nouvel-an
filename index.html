@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="minuit">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loto du Nouvel An</title>
+<meta name="theme-color" content="#0a0f24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  /* ---------- Thèmes ----------
+     Chaque thème redéfinit les mêmes variables. "classique" reprend
+     l'appli d'origine, les trois autres sont les pistes Nouvel An. */
+  :root, [data-theme="classique"]{
+    --bg:#f4f7fc; --bg-deco:none;
+    --surface:#ffffff; --surface-2:#f5f9ff;
+    --text:#0f172a; --muted:#64748b; --border:#e2e8f0;
+    --accent:#2563eb; --accent-strong:#1e40af; --accent-soft:#eff6ff; --accent-border:#dbeafe;
+    --on-accent:#ffffff; --accent-rgb:37,99,235;
+    --danger:#dc2626; --danger-soft:#fef2f2; --danger-border:#fecaca;
+    --title-font:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="minuit"]{
+    --bg:#0a0f24;
+    --bg-deco:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(243,210,122,.55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 72% 12%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 64%, rgba(243,210,122,.45) 50%, transparent 51%),
+      radial-gradient(1px 1px at 34% 82%, rgba(255,255,255,.4) 50%, transparent 51%),
+      radial-gradient(1px 1px at 55% 40%, rgba(243,210,122,.35) 50%, transparent 51%),
+      radial-gradient(ellipse at 50% -10%, rgba(217,180,90,.18), transparent 60%);
+    --surface:#131a38; --surface-2:#1b2347;
+    --text:#f6f0dc; --muted:#a7a9c4; --border:#2a3360;
+    --accent:#d9b45a; --accent-strong:#f3d27a; --accent-soft:#232b52; --accent-border:#3a4373;
+    --on-accent:#1a1405; --accent-rgb:217,180,90;
+    --danger:#f87171; --danger-soft:#2a1a2a; --danger-border:#5b2a3a;
+    --title-font:Georgia, "Times New Roman", serif;
+  }
+  [data-theme="champagne"]{
+    --bg:#fbf7ef;
+    --bg-deco:
+      radial-gradient(circle at 8% 12%, rgba(184,137,43,.10) 0 40px, transparent 41px),
+      radial-gradient(circle at 92% 88%, rgba(184,137,43,.08) 0 70px, transparent 71px),
+      radial-gradient(circle at 85% 15%, rgba(184,137,43,.06) 0 18px, transparent 19px);
+    --surface:#fffdf8; --surface-2:#f6eedc;
+    --text:#2b2214; --muted:#8a7a5c; --border:#eadfc6;
+    --accent:#b8892b; --accent-strong:#7a5a12; --accent-soft:#f7edd6; --accent-border:#ecdcb4;
+    --on-accent:#ffffff; --accent-rgb:184,137,43;
+    --danger:#b42318; --danger-soft:#fdf0ee; --danger-border:#f2c6c0;
+    --title-font:Georgia, "Times New Roman", serif;
+  }
+  [data-theme="paillettes"]{
+    --bg:#120a1f;
+    --bg-deco:
+      radial-gradient(3px 3px at 10% 20%, #ff7cc4 50%, transparent 51%),
+      radial-gradient(2px 2px at 80% 10%, #ffd166 50%, transparent 51%),
+      radial-gradient(3px 3px at 90% 70%, #7cdcff 50%, transparent 51%),
+      radial-gradient(2px 2px at 30% 90%, #b38cff 50%, transparent 51%),
+      radial-gradient(2px 2px at 60% 50%, #ffd166 50%, transparent 51%),
+      radial-gradient(ellipse at 100% 0%, rgba(230,62,155,.22), transparent 55%),
+      radial-gradient(ellipse at 0% 100%, rgba(124,92,255,.22), transparent 55%);
+    --surface:#1d1230; --surface-2:#2a1a44;
+    --text:#fbefff; --muted:#b9a6cf; --border:#3b2858;
+    --accent:#e63e9b; --accent-strong:#ff7cc4; --accent-soft:#34204f; --accent-border:#4f3270;
+    --on-accent:#ffffff; --accent-rgb:230,62,155;
+    --danger:#fb7185; --danger-soft:#2e1426; --danger-border:#5e2343;
+    --title-font:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    background-color:var(--bg); background-image:var(--bg-deco); background-attachment:fixed;
+    color:var(--text);
+    font-family:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow:hidden;
+  }
+  body.view-cartons{ overflow:auto; }
+
+  #app{ display:flex; flex-direction:column; height:100vh; padding:14px 22px; gap:10px; overflow:hidden; }
+  body.view-cartons #app{ height:auto; min-height:100vh; overflow:visible; }
+
+  header{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; flex-shrink:0; }
+  header .brand{ display:flex; align-items:center; gap:10px; }
+  header .brand .dot{ width:9px; height:9px; border-radius:50%; background:var(--accent); flex-shrink:0; box-shadow:0 0 10px rgba(var(--accent-rgb),.7); }
+  header h1{ margin:0; font-size:1.25rem; font-weight:700; letter-spacing:-0.01em; font-family:var(--title-font); }
+  header h1 small{ font-size:0.75em; font-weight:600; color:var(--accent-strong); margin-left:6px; }
+  .header-right{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .pill{
+    font-size:0.8rem; font-weight:600; color:var(--accent-strong); background:var(--accent-soft);
+    padding:5px 12px; border-radius:999px; border:1px solid var(--accent-border); white-space:nowrap;
+  }
+  .tabs{ display:flex; gap:4px; background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:3px; }
+  .tabs button{ background:none; color:var(--muted); border-radius:999px; padding:6px 14px; font-size:0.82rem; }
+  .tabs button.active{ background:var(--accent); color:var(--on-accent); }
+  select.theme-select{
+    font-family:inherit; font-size:0.8rem; padding:6px 8px; border-radius:999px;
+    background:var(--surface); color:var(--text); border:1px solid var(--border);
+  }
+
+  .view{ display:none; }
+  .view.active{ display:flex; }
+  #viewTirage{ flex:1; min-height:0; }
+  #viewCartons{ flex-direction:column; max-width:1000px; width:100%; margin:0 auto; }
+
+  .main{ flex:1; display:grid; grid-template-columns:1.15fr 1fr; gap:16px; min-height:0; width:100%; }
+  .main > *{ min-width:0; min-height:0; }
+
+  .draw-panel{
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    background:var(--surface); border-radius:18px; border:1px solid var(--border);
+    box-shadow:0 1px 3px rgba(0,0,0,0.05), 0 8px 24px rgba(0,0,0,0.08);
+    padding:16px; overflow-y:auto;
+  }
+
+  .ball{
+    position:relative;
+    width:min(24vh, 190px); height:min(24vh, 190px);
+    border-radius:50%;
+    background:var(--surface);
+    border:5px solid var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 0 8px var(--accent-soft), 0 10px 26px rgba(var(--accent-rgb),0.25);
+    transform:scale(0.6); opacity:0;
+    transition:transform 0.4s cubic-bezier(.34,1.56,.64,1), opacity 0.25s ease;
+    flex-shrink:0;
+  }
+  .ball.spinning{ opacity:1; transform:scale(0.72); animation:spinGlow 0.55s ease-in-out infinite; }
+  .ball.show{ transform:scale(1); opacity:1; }
+  .ball .num{ font-size:min(9.5vh, 60px); font-weight:800; color:var(--accent-strong); letter-spacing:-0.02em; }
+  .ball.spinning .num{ font-size:min(5.5vh, 32px); color:var(--accent); animation:numFlicker 0.15s ease-in-out infinite alternate; }
+
+  @keyframes spinGlow{
+    from{ box-shadow:0 0 0 8px var(--accent-soft), 0 8px 18px rgba(var(--accent-rgb),.15); }
+    to{ box-shadow:0 0 0 13px var(--accent-soft), 0 8px 24px rgba(var(--accent-rgb),.4); }
+  }
+  @keyframes numFlicker{ from{ opacity:.75; } to{ opacity:1; } }
+
+  .ball.landed::before{
+    content:''; position:absolute; inset:-6px; border-radius:50%;
+    border:3px solid var(--accent); opacity:.9; pointer-events:none;
+    animation:ringPulse .6s ease-out forwards;
+  }
+  @keyframes ringPulse{ to{ transform:scale(1.35); opacity:0; } }
+
+  .expression{
+    font-size:1.15rem; font-weight:600; color:var(--text);
+    min-height:1.6em; text-align:center; max-width:90%;
+    opacity:0; transition:opacity 0.4s ease;
+  }
+  .expression.show{ opacity:1; }
+
+  .placeholder{ color:var(--muted); font-size:0.95rem; text-align:center; }
+
+  .controls{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%; }
+  button{
+    font-family:inherit; font-size:0.85rem; border:none; border-radius:9px;
+    padding:9px 14px; cursor:pointer; font-weight:600; color:var(--text);
+    transition:transform .1s ease, filter .15s ease, background .15s ease;
+  }
+  button:active{ transform:scale(0.96); }
+  button:disabled{ opacity:0.4; cursor:not-allowed; }
+  .btn-main{ background:var(--accent); color:var(--on-accent); font-size:1rem; padding:13px 28px; box-shadow:0 6px 16px rgba(var(--accent-rgb),0.3); }
+  .btn-main:hover:not(:disabled){ filter:brightness(1.08); }
+  .btn-secondary{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-secondary:hover:not(:disabled){ background:var(--surface-2); border-color:var(--accent-border); }
+  .btn-milestone{ background:var(--accent-soft); color:var(--accent-strong); border:1px solid var(--accent-border); }
+  .btn-milestone:hover{ filter:brightness(1.1); }
+  .btn-danger{ background:var(--surface); color:var(--danger); border:1px solid var(--danger-border); }
+  .btn-danger:hover{ background:var(--danger-soft); }
+  .btn-voice{ background:var(--accent-soft); color:var(--accent-strong); border:1px solid var(--accent-border); }
+  .btn-voice.off{ background:var(--surface-2); color:var(--muted); border-color:var(--border); }
+
+  .voice-inline{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; font-size:0.82rem; color:var(--muted); width:100%; }
+  .settings-toggle{ background:none; border:none; color:var(--accent-strong); font-weight:600; padding:0; cursor:pointer; font-size:0.82rem; }
+  .voice-status{ font-size:0.76rem; color:var(--muted); text-align:center; min-height:1em; }
+
+  .side{ display:flex; flex-direction:column; gap:8px; overflow-y:auto; min-height:0; }
+
+  .card{
+    background:var(--surface); border-radius:14px; border:1px solid var(--border);
+    box-shadow:0 1px 3px rgba(0,0,0,0.05);
+    padding:10px 12px; flex-shrink:0;
+  }
+  .card h3{ margin:0 0 6px 0; font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; flex-shrink:0; }
+
+  .board-card{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+  .board{
+    display:grid; grid-template-columns:repeat(10, var(--cell-size, 32px));
+    grid-auto-rows:var(--cell-size, 32px);
+    gap:6px; justify-content:center; align-content:center;
+    width:100%; flex:1; min-height:0; overflow:hidden;
+  }
+  .cell{
+    width:var(--cell-size, 32px); height:var(--cell-size, 32px);
+    display:flex; align-items:center; justify-content:center;
+    background:var(--surface-2); border-radius:6px; font-weight:600;
+    font-size:calc(var(--cell-size, 32px) * 0.42); color:var(--muted);
+    transition:background .25s ease, color .25s ease, transform .25s ease;
+  }
+  .cell.on{ background:var(--accent); color:var(--on-accent); transform:scale(1.05); }
+
+  /* Classement compact : grille de "chips" qui s'enroule sur plusieurs colonnes. */
+  .leaderboard{ display:grid; grid-template-columns:repeat(auto-fill, minmax(66px, 1fr)); gap:5px; max-height:260px; overflow-y:auto; }
+  .empty-hint{ font-size:0.8rem; color:var(--muted); grid-column:1/-1; }
+  .player-chip{
+    position:relative; display:flex; flex-direction:column; align-items:center; gap:2px;
+    padding:5px 3px; border-radius:9px; background:var(--surface-2); text-align:center;
+  }
+  .player-chip .name{ font-size:0.72rem; font-weight:700; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .player-chip .points{ font-size:0.7rem; font-weight:800; color:var(--accent-strong); }
+  .player-chip.leader{ background:var(--accent); }
+  .player-chip.leader .name, .player-chip.leader .points{ color:var(--on-accent); }
+  .player-chip .crown{ position:absolute; top:-7px; right:-2px; font-size:0.8rem; }
+
+  .player-row{ display:flex; align-items:center; gap:8px; }
+  .player-row .name{ font-weight:600; font-size:0.85rem; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .player-row .badges{ font-size:0.72rem; color:var(--muted); white-space:nowrap; margin-top:1px; }
+
+  .history-list{ display:flex; flex-wrap:wrap; gap:5px; max-height:100px; overflow-y:auto; }
+  .history-list span{ background:var(--surface-2); color:var(--text); padding:3px 8px; border-radius:6px; font-size:0.78rem; font-weight:600; }
+  .history-list span:last-child{ background:var(--accent); color:var(--on-accent); }
+
+  .log{ font-size:0.88rem; color:var(--muted); }
+  .log div{ padding:4px 0; border-bottom:1px dashed var(--border); }
+
+  .count{ text-align:center; color:var(--muted); font-size:0.82rem; }
+
+  .toast{
+    position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px);
+    background:var(--surface); color:var(--text); border:1px solid var(--accent-border);
+    box-shadow:0 10px 30px rgba(0,0,0,.25); border-radius:12px; padding:10px 16px;
+    font-size:0.88rem; font-weight:600; opacity:0; pointer-events:none; transition:all .3s ease; z-index:2000;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  #confetti{ position:fixed; inset:0; pointer-events:none; z-index:1500; }
+
+  /* ---------- Modales ---------- */
+  .modal-backdrop{
+    display:none; position:fixed; inset:0; background:rgba(5,8,20,0.6);
+    align-items:center; justify-content:center; z-index:1000; padding:20px;
+  }
+  .modal-backdrop.open{ display:flex; }
+  .modal{
+    background:var(--surface); color:var(--text); border-radius:16px; width:100%; max-width:440px; max-height:85vh;
+    overflow-y:auto; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,0.4); border:1px solid var(--border);
+  }
+  .modal-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-shrink:0; }
+  .modal-header h3{ margin:0; font-size:1.05rem; font-weight:700; }
+  .modal-close{ background:none; border:none; font-size:1.3rem; line-height:1; cursor:pointer; color:var(--muted); padding:4px 6px; }
+  .modal-close:hover{ color:var(--text); }
+
+  .modal-resizable{
+    display:flex; flex-direction:column;
+    width:560px; height:420px; max-width:90vw; max-height:85vh; min-width:320px; min-height:220px;
+    resize:both; overflow:auto;
+  }
+  .modal-resizable .log{ flex:1; min-height:0; overflow-y:auto; }
+
+  .rules-content h4{ margin:16px 0 6px 0; font-size:0.85rem; color:var(--accent-strong); text-transform:uppercase; letter-spacing:0.04em; }
+  .rules-content h4:first-child{ margin-top:0; }
+  .rules-content p, .rules-content li{ font-size:0.92rem; line-height:1.5; color:var(--text); }
+  .rules-content ul{ margin:6px 0; padding-left:20px; }
+  .rules-content li{ margin-bottom:8px; }
+
+  .avatar{
+    border-radius:50%; object-fit:cover; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; text-transform:uppercase;
+  }
+
+  .add-player-form{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center; }
+  input[type=text], input[type=number]{
+    font-family:inherit; font-size:0.9rem; padding:8px 10px; border-radius:8px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+  }
+  .add-player-form input[type=text]{ flex:1; min-width:120px; }
+  .add-player-form input[type=file]{ font-size:0.8rem; max-width:140px; color:var(--muted); }
+
+  .players-manage-list{ display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto; }
+  .players-manage-list .player-row button{ background:none; border:none; color:var(--danger); cursor:pointer; font-size:1.1rem; padding:2px 6px; }
+
+  .winner-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(84px,1fr)); gap:10px; margin-bottom:14px; }
+  .winner-card{
+    display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 6px;
+    border:1px solid var(--border); border-radius:12px; background:var(--surface); cursor:pointer;
+  }
+  .winner-card:hover{ background:var(--surface-2); border-color:var(--accent-border); }
+  .winner-card .name{ font-size:0.8rem; font-weight:600; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+
+  /* ---------- Onglet Cartons ---------- */
+  .intro{ color:var(--muted); font-size:0.92rem; line-height:1.5; margin:4px 0 18px 0; max-width:720px; }
+  .panel{
+    background:var(--surface); border-radius:16px; border:1px solid var(--border);
+    box-shadow:0 1px 3px rgba(0,0,0,0.05), 0 8px 24px rgba(0,0,0,0.08);
+    padding:18px 20px; margin-bottom:20px;
+  }
+  .panel h2{ margin:0 0 12px 0; font-size:0.95rem; font-weight:700; }
+  .controls-row{ display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+  .gfield{ display:flex; flex-direction:column; gap:5px; }
+  .gfield label{ font-size:0.78rem; font-weight:600; color:var(--muted); }
+  .gfield input[type=number]{ width:130px; }
+  .gcheck{ display:flex; align-items:center; gap:6px; font-size:0.85rem; color:var(--text); padding-bottom:9px; }
+  .note{ font-size:0.8rem; color:var(--muted); margin-top:10px; }
+  .grids-toolbar{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+  .grids-count{ font-size:0.85rem; color:var(--muted); }
+  .grids-grid{ display:flex; flex-wrap:wrap; gap:14px; }
+  .loto-card{ background:#fff; color:#0f172a; border:2px solid var(--accent-strong); border-radius:10px; padding:10px; }
+  .loto-card-header{ display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+  .loto-card-header .brand{ font-size:0.66rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap; }
+  .loto-card-header input.label{
+    flex:1; min-width:60px; font-family:inherit; font-size:0.85rem; font-weight:700; color:#0f172a;
+    border:none; border-bottom:1px dashed #cbd5e1; background:transparent; padding:2px 2px; border-radius:0;
+  }
+  .loto-card-header input.label:focus{ outline:none; border-bottom-color:#2563eb; }
+  .loto-card-table{ border-collapse:collapse; }
+  .loto-card-table td{
+    width:32px; height:32px; border:1px solid #334155; text-align:center;
+    vertical-align:middle; font-weight:700; font-size:0.88rem; color:#0f172a;
+  }
+  .loto-card-table td.empty{ background:#eef2f7; }
+
+  #printArea{ display:none; }
+  @media print{
+    @page{ margin:10mm; }
+    html, body{ background:#fff !important; background-image:none !important; overflow:visible !important; height:auto !important; }
+    body > *:not(#printArea){ display:none !important; }
+    #printArea{ display:block !important; }
+    /* Taille classique fixe, calibrée pour exactement 4 grilles par feuille A4 :
+       cases de 19 x 16 mm façon carton du commerce. Une feuille = 4 grilles + saut de page. */
+    .print-sheet{ display:flex; flex-direction:column; gap:5mm; page-break-after:always; }
+    .print-sheet:last-child{ page-break-after:auto; }
+    #printArea .loto-card{
+      break-inside:avoid; page-break-inside:avoid;
+      border:0.4mm dashed #64748b; border-radius:2mm; padding:3mm; background:#fff;
+      display:flex; flex-direction:column; align-items:center;
+    }
+    #printArea .loto-card-header{ margin-bottom:2mm; }
+    #printArea .loto-card-header .label-text{ font-size:5mm; font-weight:700; color:#000; }
+    #printArea .loto-card-table td{ width:19mm; height:16mm; font-size:8mm; border:0.4mm solid #000; color:#000; }
+    #printArea .loto-card-table td.empty{ background:#e5e7eb; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+
+  @media (max-width: 960px){
+    html, body{ height:auto; overflow:auto; }
+    #app{ height:auto; min-height:100vh; overflow:visible; }
+    .main{ grid-template-columns:1fr; }
+    .draw-panel, .side{ overflow-y:visible; }
+    .board-card{ flex:none; }
+    .board{ grid-template-columns:repeat(10, 1fr); grid-auto-rows:unset; max-width:420px; margin:0 auto; gap:5px; overflow:visible; }
+    .cell{ width:auto; height:auto; aspect-ratio:1; font-size:0.85rem; }
+  }
+  @media (max-width: 600px){
+    #app{ padding:14px; gap:10px; }
+    header h1{ font-size:1.1rem; }
+    .ball{ width:min(26vh,160px); height:min(26vh,160px); }
+    .ball .num{ font-size:min(10vh,60px); }
+    .btn-main{ width:100%; }
+    .controls{ flex-direction:column; }
+    .controls button{ width:100%; }
+    .board{ grid-template-columns:repeat(8, 1fr); max-width:none; }
+    .modal-resizable{ width:90vw; height:70vh; }
+    .controls-row{ flex-direction:column; align-items:stretch; }
+    .gfield input[type=number]{ width:100%; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span class="dot"></span><h1 id="appTitle">Loto entre amis</h1></div>
+    <div class="tabs" role="tablist">
+      <button class="active" id="tabTirage" type="button">🎱 Tirage</button>
+      <button id="tabCartons" type="button">🎫 Cartons</button>
+    </div>
+    <div class="header-right">
+      <select class="theme-select" id="themeSelect" aria-label="Thème"></select>
+      <div class="pill" id="mancheLabel">Manche 1</div>
+    </div>
+  </header>
+
+  <!-- ===================== Onglet Tirage ===================== -->
+  <div class="view active" id="viewTirage">
+    <div class="main">
+      <div class="draw-panel">
+        <div class="ball" id="ball"><span class="num" id="ballNum"></span></div>
+        <div class="expression" id="expression"></div>
+        <div class="placeholder" id="placeholder">Appuyez sur « Tirer un numéro » pour commencer</div>
+        <div class="count" id="count">0 numéro tiré sur 90</div>
+
+        <div class="controls">
+          <button class="btn-main" id="drawBtn">Tirer un numéro</button>
+        </div>
+        <div class="controls">
+          <button class="btn-secondary" id="undoBtn" disabled>↩ Annuler le dernier tirage</button>
+        </div>
+        <div class="controls">
+          <button class="btn-milestone" id="quineBtn">Quine !</button>
+          <button class="btn-milestone" id="doubleQuineBtn">Double quine !</button>
+          <button class="btn-milestone" id="cartonBtn">Carton plein !</button>
+        </div>
+        <div class="controls">
+          <button class="btn-secondary" id="newMancheBtn">Nouvelle manche</button>
+          <button class="btn-danger" id="resetBtn">Nouvelle partie</button>
+          <button class="btn-secondary" id="fullscreenBtn">⛶ Plein écran</button>
+        </div>
+
+        <div class="voice-inline">
+          <button class="btn-voice" id="voiceToggleBtn">🔊 Voix : ON</button>
+          <button class="settings-toggle" id="rulesToggle">📖 Rappel des règles</button>
+          <button class="settings-toggle" id="playersToggle">👥 Joueurs</button>
+          <button class="settings-toggle" id="journalToggle">🗒 Journal de la soirée</button>
+        </div>
+        <div class="voice-status" id="voiceStatus"></div>
+      </div>
+
+      <div class="side">
+        <div class="card">
+          <h3>Classement</h3>
+          <div class="leaderboard" id="leaderboard"></div>
+        </div>
+        <div class="card board-card">
+          <h3>Numéros sortis</h3>
+          <div class="board" id="board"></div>
+        </div>
+        <div class="card">
+          <h3>Historique de la manche</h3>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Onglet Cartons ===================== -->
+  <div class="view" id="viewCartons">
+    <p class="intro">Grilles de loto traditionnelles, prêtes à imprimer et découper : 9 colonnes (tranches de numéros fixes), 3 lignes, 15 numéros par grille, 5 par ligne, 1 à 3 par colonne, triées en ordre croissant, comme un carton du commerce. Chaque grille d'un même lot est unique. Le dernier lot généré est gardé en mémoire.</p>
+
+    <div class="panel">
+      <h2>Combien de cartons ?</h2>
+      <div class="controls-row">
+        <div class="gfield">
+          <label for="playersCountInput">Nombre de joueurs</label>
+          <input type="number" id="playersCountInput" min="1" max="200" value="10">
+        </div>
+        <div class="gfield">
+          <label for="perPlayerInput">Cartons par joueur</label>
+          <input type="number" id="perPlayerInput" min="1" max="20" value="1">
+        </div>
+        <label class="gcheck" id="useNamesWrap"><input type="checkbox" id="useNamesInput"> Nommer avec les joueurs enregistrés</label>
+        <button class="btn-main" id="generateBtn" type="button">Générer</button>
+      </div>
+      <p class="note" id="totalNote"></p>
+      <p class="note">À l'impression : taille classique fixe, 4 grilles par feuille A4, à découper en bandes.</p>
+    </div>
+
+    <div class="panel" id="resultsPanel" style="display:none;">
+      <div class="grids-toolbar">
+        <span class="grids-count" id="gridsCountLabel"></span>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-secondary" id="regenBtn" type="button">🔁 Régénérer</button>
+          <button class="btn-main" id="printBtn" type="button">🖨️ Imprimer</button>
+        </div>
+      </div>
+      <div class="grids-grid" id="gridsGrid"></div>
+      <p class="note">Les noms sont modifiables directement sur chaque carton avant impression.</p>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+<audio id="ttsAudio" style="display:none;"></audio>
+
+<div class="modal-backdrop" id="rulesModalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+    <div class="modal-header">
+      <h3 id="rulesModalTitle">Rappel des règles du loto</h3>
+      <button class="modal-close" id="rulesModalClose" aria-label="Fermer">✕</button>
+    </div>
+    <div class="rules-content">
+      <h4>Le matériel</h4>
+      <p>Chaque joueur a un ou plusieurs cartons (9 colonnes, 3 lignes, 15 numéros au total, 5 par ligne), et de quoi marquer les numéros annoncés (jetons, feutre...).</p>
+      <h4>Déroulement</h4>
+      <p>L'animateur tire les numéros un par un avec cette appli et les annonce à voix haute. Chaque joueur marque sur son ou ses carton(s) les numéros qui y figurent.</p>
+      <h4>Les trois lots d'une manche</h4>
+      <ul>
+        <li><strong>Quine</strong> : le premier joueur à compléter une ligne entière (5 numéros) crie « Quine ! ». Le tirage continue ensuite avec les mêmes numéros déjà sortis.</li>
+        <li><strong>Double quine</strong> : le premier joueur à compléter deux lignes complètes sur un même carton.</li>
+        <li><strong>Carton plein</strong> : le premier joueur à compléter tout son carton (15 numéros). Ça clôt la manche.</li>
+      </ul>
+      <h4>Dans l'appli</h4>
+      <p>« Tirer un numéro » (ou la barre d'espace) pour chaque tirage. Quand un joueur annonce un lot, clique sur le bouton correspondant : ça garde une trace dans le journal de la soirée, sans changer les numéros déjà sortis. Une fois le carton plein atteint, clique sur « Nouvelle manche » pour repartir avec un sac de 90 numéros neuf. La partie est sauvegardée en continu : si la page se ferme, elle reprend où elle en était.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="playersModalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="playersModalTitle">
+    <div class="modal-header">
+      <h3 id="playersModalTitle">Joueurs de la soirée</h3>
+      <button class="modal-close" id="playersModalClose" aria-label="Fermer">✕</button>
+    </div>
+    <div class="add-player-form">
+      <input type="text" id="playerNameInput" placeholder="Prénom du joueur" maxlength="40">
+      <input type="file" id="playerPhotoInput" accept="image/*">
+      <button class="btn-secondary" id="addPlayerBtn" type="button">Ajouter</button>
+    </div>
+    <div class="players-manage-list" id="playersManageList"></div>
+    <div class="voice-status" id="playersEmptyHint">Aucun joueur pour l'instant. Ajoute au moins un nom pour pouvoir attribuer les quines et suivre le classement.</div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="winnerModalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="winnerModalTitle">
+    <div class="modal-header">
+      <h3 id="winnerModalTitle">Qui a gagné ?</h3>
+      <button class="modal-close" id="winnerModalClose" aria-label="Fermer">✕</button>
+    </div>
+    <div class="winner-grid" id="winnerGrid"></div>
+    <button class="btn-secondary" id="winnerSkipBtn" type="button" style="width:100%;">Continuer sans attribuer</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="journalModalBackdrop">
+  <div class="modal modal-resizable" role="dialog" aria-modal="true" aria-labelledby="journalModalTitle">
+    <div class="modal-header">
+      <h3 id="journalModalTitle">Journal de la soirée</h3>
+      <button class="modal-close" id="journalModalClose" aria-label="Fermer">✕</button>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   Stockage : toute lecture/écriture localStorage passe par ces deux
+   fonctions, pour ne jamais planter si le navigateur bloque le stockage.
+   ===================================================================== */
+function storeGet(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch(e){ return fallback; }
+}
+function storeSet(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); } catch(e){}
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function toast(text){
+  toastEl.textContent = text;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3500);
+}
+
+/* ---------- Thèmes ---------- */
+const THEMES = {
+  minuit:     { label:'✨ Minuit doré',  title:'Loto du Nouvel An', badge:'2027', color:'#0a0f24', festive:true },
+  champagne:  { label:'🥂 Champagne',    title:'Loto du Nouvel An', badge:'2027', color:'#fbf7ef', festive:true },
+  paillettes: { label:'🎉 Paillettes',   title:'Loto du Nouvel An', badge:'2027', color:'#120a1f', festive:true },
+  classique:  { label:'🔵 Classique',    title:'Loto entre amis',   badge:'',     color:'#f4f7fc', festive:false }
+};
+const themeSelect = document.getElementById('themeSelect');
+const appTitleEl = document.getElementById('appTitle');
+themeSelect.innerHTML = Object.entries(THEMES).map(([k,t]) => `<option value="${k}">${t.label}</option>`).join('');
+
+function applyTheme(key){
+  if(!THEMES[key]) key = 'minuit';
+  const t = THEMES[key];
+  document.documentElement.setAttribute('data-theme', key);
+  themeSelect.value = key;
+  appTitleEl.innerHTML = escapeHtml(t.title) + (t.badge ? ` <small>${escapeHtml(t.badge)}</small>` : '');
+  document.title = t.title;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', t.color);
+  storeSet('loto_theme', key);
+}
+themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
+applyTheme(storeGet('loto_theme', 'minuit'));
+
+/* ---------- Confettis (thèmes festifs, au carton plein) ---------- */
+const confettiCanvas = document.getElementById('confetti');
+function confetti(){
+  const t = THEMES[themeSelect.value];
+  if(!t || !t.festive) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = confettiCanvas.getContext('2d');
+  const W = confettiCanvas.width = window.innerWidth;
+  const H = confettiCanvas.height = window.innerHeight;
+  const colors = ['#f3d27a','#d9b45a','#ffffff','#ff7cc4','#7cdcff','#b38cff'];
+  const parts = Array.from({length:160}, () => ({
+    x: W/2 + (Math.random()-0.5)*W*0.3, y: H*0.35,
+    vx: (Math.random()-0.5)*14, vy: -Math.random()*14-4,
+    s: 4+Math.random()*6, r: Math.random()*Math.PI, vr: (Math.random()-0.5)*0.3,
+    c: colors[Math.floor(Math.random()*colors.length)]
+  }));
+  const start = performance.now();
+  function frame(now){
+    ctx.clearRect(0,0,W,H);
+    parts.forEach(p => {
+      p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.restore();
+    });
+    if(now - start < 3500) requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,W,H);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Onglets ---------- */
+const tabTirage = document.getElementById('tabTirage');
+const tabCartons = document.getElementById('tabCartons');
+const viewTirage = document.getElementById('viewTirage');
+const viewCartons = document.getElementById('viewCartons');
+let currentView = 'tirage';
+
+function showView(v){
+  currentView = v;
+  tabTirage.classList.toggle('active', v==='tirage');
+  tabCartons.classList.toggle('active', v==='cartons');
+  viewTirage.classList.toggle('active', v==='tirage');
+  viewCartons.classList.toggle('active', v==='cartons');
+  document.body.classList.toggle('view-cartons', v==='cartons');
+  if(v==='tirage') fitBoard();
+  if(v==='cartons') refreshGeneratorDefaults();
+}
+tabTirage.addEventListener('click', () => showView('tirage'));
+tabCartons.addEventListener('click', () => showView('cartons'));
+
+/* =====================================================================
+   TIRAGE
+   ===================================================================== */
+// Expressions traditionnelles du loto français (58 volontairement sans expression)
+const EXPRESSIONS = {
+  1:"Le petit, il est tout seul", 2:"Les amoureux", 3:"En Champagne", 4:"La chaise",
+  5:"La pleine main", 6:"La queue en l'air", 7:"Le petit port de pêche", 8:"La cacahuète",
+  9:"Le facteur revient de tournée", 10:"Disputez-vous !", 11:"Les jambes de Mistinguett",
+  12:"Lève la blouse", 13:"Bonjour Thérèse", 14:"La Grande Guerre", 15:"Le fromage",
+  16:"Les pois chiches", 17:"Le clou et le marteau", 18:"Les pompiers", 19:"Saint-Joseph",
+  20:"Sans eau", 21:"La moutarde", 22:"Les deux petits canards", 23:"Comme ma tête, creuse",
+  24:"Le réveillon", 25:"La Noël", 26:"Le pays du nougat", 27:"Un jet", 28:"Après l'heure",
+  29:"Tête d'œuf", 30:"Ni toi, ni moi", 31:"Toulouse, la ville rose", 32:"Le dentier",
+  33:"L'âge du Christ", 34:"L'Hérault", 35:"Elle est vilaine", 36:"Les congés payés",
+  37:"La température du corps", 38:"Misère, misère", 39:"Le gardian", 40:"L'homme fort",
+  41:"Saint Hubert", 42:"Les verts", 43:"La liqueur espagnole", 44:"Les deux chaises",
+  45:"La moitié du fourbi", 46:"La culotte à Charlotte", 47:"Les pruneaux",
+  48:"La truite et le champignon", 49:"Le pays angevin", 50:"Un trou dans la Manche",
+  51:"Le pastis", 52:"À la une", 53:"La pointure à Gertrude", 54:"Louis de Funès",
+  55:"La musique d'Alès", 56:"L'année des givrés", 57:"Les bergamotes",
+  59:"Bienvenue chez les Ch'tis", 60:"La retraite", 61:"Il ne suffit pas de Calais",
+  62:"Le Pas-de-Calais", 63:"Le Clermontois", 64:"Pas de Pau", 65:"Les miracles",
+  66:"Les deux queues sont en l'air", 67:"Le Bas-Rhin", 68:"Le Haut-Rhin",
+  69:"Sous la couette", 70:"L'année terrible", 71:"Le marteau et le clou",
+  72:"Les rillettes", 73:"Les petits savoyards", 74:"La dame de Haute-Savoie",
+  75:"Les Parigots", 76:"Tante Rose", 77:"Les deux pioches", 78:"Les Versaillais",
+  79:"Le plus long", 80:"Il est puni, dans le coin", 81:"Le régiment", 82:"Dans le pneu",
+  83:"Saint-Tropez", 84:"Le pont d'Avignon", 85:"Le Vendée Globe", 86:"Je sens que ça vient",
+  87:"La porcelaine", 88:"Les Vosges", 89:"La mamé, elle n'est pas encore couchée",
+  90:"Le papé, il n'est pas couché non plus"
+};
+
+let bag = [];
+let drawn = [];
+let manche = 1;
+let logEntries = [];
+
+const boardEl = document.getElementById('board');
+const ballEl = document.getElementById('ball');
+const ballNumEl = document.getElementById('ballNum');
+const expressionEl = document.getElementById('expression');
+const placeholderEl = document.getElementById('placeholder');
+const countEl = document.getElementById('count');
+const historyListEl = document.getElementById('historyList');
+const logEl = document.getElementById('log');
+const mancheLabelEl = document.getElementById('mancheLabel');
+const drawBtn = document.getElementById('drawBtn');
+const undoBtn = document.getElementById('undoBtn');
+const newMancheBtn = document.getElementById('newMancheBtn');
+const resetBtn = document.getElementById('resetBtn');
+const ttsAudio = document.getElementById('ttsAudio');
+const voiceStatusEl = document.getElementById('voiceStatus');
+const voiceToggleBtn = document.getElementById('voiceToggleBtn');
+const rulesModalBackdrop = document.getElementById('rulesModalBackdrop');
+const playersModalBackdrop = document.getElementById('playersModalBackdrop');
+const winnerModalBackdrop = document.getElementById('winnerModalBackdrop');
+const journalModalBackdrop = document.getElementById('journalModalBackdrop');
+const allModals = [rulesModalBackdrop, playersModalBackdrop, winnerModalBackdrop, journalModalBackdrop];
+
+const leaderboardEl = document.getElementById('leaderboard');
+const playersManageListEl = document.getElementById('playersManageList');
+const playersEmptyHintEl = document.getElementById('playersEmptyHint');
+const playerNameInput = document.getElementById('playerNameInput');
+const playerPhotoInput = document.getElementById('playerPhotoInput');
+const winnerGridEl = document.getElementById('winnerGrid');
+const winnerModalTitleEl = document.getElementById('winnerModalTitle');
+
+/* ---------- Sauvegarde de la partie ----------
+   Manche, numéros sortis et journal sont écrits après chaque action.
+   Le sac se recalcule à partir des numéros sortis. */
+const GAME_KEY = 'loto_game_v1';
+function saveGame(){
+  storeSet(GAME_KEY, { manche, drawn, logEntries, savedAt: Date.now() });
+}
+function loadGame(){
+  const g = storeGet(GAME_KEY, null);
+  if(!g || !Array.isArray(g.drawn)) return false;
+  const seen = new Set();
+  drawn = g.drawn.filter(n => Number.isInteger(n) && n>=1 && n<=90 && !seen.has(n) && seen.add(n));
+  manche = Number.isInteger(g.manche) && g.manche>0 ? g.manche : 1;
+  logEntries = Array.isArray(g.logEntries) ? g.logEntries.map(String) : [];
+  bag = Array.from({length:90}, (_,i)=>i+1).filter(n => !seen.has(n));
+  return drawn.length>0 || manche>1 || logEntries.length>0;
+}
+
+function buildBoard(){
+  boardEl.innerHTML = '';
+  for(let i=1;i<=90;i++){
+    const c = document.createElement('div');
+    c.className = 'cell';
+    c.id = 'cell-'+i;
+    c.textContent = i;
+    boardEl.appendChild(c);
+  }
+}
+
+// Calcule la taille des cases (10 x 9) pour remplir exactement l'espace disponible
+// en mode "bureau" (>960px) ; en dessous, le CSS repasse en grille flexible.
+const boardCardEl = document.querySelector('.board-card');
+function fitBoard(){
+  if(window.innerWidth <= 960){
+    boardEl.style.removeProperty('--cell-size');
+    return;
+  }
+  requestAnimationFrame(() => {
+    if(!boardCardEl || currentView !== 'tirage') return;
+    const h3 = boardCardEl.querySelector('h3');
+    const cs = getComputedStyle(boardCardEl);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const availWidth = boardCardEl.clientWidth - padX;
+    const availHeight = boardCardEl.clientHeight - padY - (h3 ? h3.offsetHeight : 0);
+    const gap = 6, cols = 10, rows = 9;
+    const cellW = (availWidth - gap*(cols-1)) / cols;
+    const cellH = (availHeight - gap*(rows-1)) / rows;
+    const size = Math.max(14, Math.floor(Math.min(cellW, cellH)));
+    boardEl.style.setProperty('--cell-size', size + 'px');
+  });
+}
+window.addEventListener('resize', fitBoard);
+if('ResizeObserver' in window && boardCardEl){
+  new ResizeObserver(fitBoard).observe(boardCardEl);
+}
+
+// Affiche la boule du dernier numéro sorti (ou l'invite si aucun)
+function showLastBall(){
+  ballEl.classList.remove('spinning','landed');
+  if(drawn.length>0){
+    const last = drawn[drawn.length-1];
+    ballNumEl.textContent = last;
+    ballEl.classList.add('show');
+    expressionEl.textContent = EXPRESSIONS[last] || '';
+    expressionEl.classList.toggle('show', !!EXPRESSIONS[last]);
+    placeholderEl.style.display = 'none';
+  } else {
+    ballEl.classList.remove('show');
+    ballNumEl.textContent = '';
+    expressionEl.textContent = '';
+    expressionEl.classList.remove('show');
+    placeholderEl.style.display = 'block';
+  }
+}
+
+function renderBoardState(){
+  buildBoard();
+  drawn.forEach(n => document.getElementById('cell-'+n).classList.add('on'));
+}
+
+function initManche(){
+  bag = Array.from({length:90}, (_,i)=>i+1);
+  drawn = [];
+  renderBoardState();
+  mancheLabelEl.textContent = 'Manche '+manche;
+  showLastBall();
+  updateUI();
+  saveGame();
+}
+
+function updateUI(){
+  countEl.textContent = drawn.length+' numéro'+(drawn.length>1?'s':'')+' tiré'+(drawn.length>1?'s':'')+' sur 90';
+  historyListEl.innerHTML = '';
+  drawn.forEach(n => {
+    const s = document.createElement('span');
+    s.textContent = n;
+    historyListEl.appendChild(s);
+  });
+  undoBtn.disabled = drawn.length===0 || spinning;
+  drawBtn.disabled = bag.length===0 || spinning;
+  newMancheBtn.disabled = spinning;
+  resetBtn.disabled = spinning;
+  drawBtn.textContent = bag.length===0 ? 'Tous les numéros sont sortis' : 'Tirer un numéro';
+}
+
+/* ---------- Voix ----------
+   Ordre de priorité :
+   1. voix/N.mp3 (enregistrements d'Ugo). Les 90 fichiers sont téléchargés une fois au
+      chargement, gardés en mémoire pour un départ instantané, et mis en cache par le
+      service worker pour que tout marche hors ligne au rechargement.
+   2. Voix de l'appareil (synthèse du navigateur) si un fichier manque ou ne se lit pas.
+   Plus aucun appel à un service en ligne tiers. */
+
+let voiceOn = storeGet('loto_voice_on', true) !== false;
+function updateVoiceToggleBtn(){
+  voiceToggleBtn.textContent = voiceOn ? '🔊 Voix : ON' : '🔇 Voix : OFF';
+  voiceToggleBtn.classList.toggle('off', !voiceOn);
+}
+updateVoiceToggleBtn();
+voiceToggleBtn.addEventListener('click', () => {
+  voiceOn = !voiceOn;
+  storeSet('loto_voice_on', voiceOn);
+  updateVoiceToggleBtn();
+  if(!voiceOn){ stopVoice(); voiceStatusEl.textContent = ''; }
+  else{ preloadAllVoices(); }
+});
+
+function pickBestDeviceVoice(voices){
+  const fr = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('fr'));
+  if(fr.length===0) return null;
+  const priority = ['neural','natural','online','google','amelie','audrey','thomas','denise','henri'];
+  for(const p of priority){
+    const found = fr.find(v => v.name.toLowerCase().includes(p));
+    if(found) return found;
+  }
+  return fr[0];
+}
+if('speechSynthesis' in window){ window.speechSynthesis.getVoices(); }
+
+function playDeviceVoice(text){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'fr-FR';
+  utter.rate = 0.95;
+  const voice = pickBestDeviceVoice(window.speechSynthesis.getVoices());
+  if(voice) utter.voice = voice;
+  window.speechSynthesis.speak(utter);
+}
+
+function stopVoice(){
+  try{ ttsAudio.pause(); ttsAudio.currentTime = 0; } catch(e){}
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+// voiceUrls[n] = URL blob en mémoire ; voiceMissing = numéros sans fichier
+const voiceUrls = {};
+const voiceMissing = new Set();
+let voiceMode = location.protocol === 'file:' ? 'direct' : 'preload';
+let voicePreloadStarted = false;
+
+function voiceSummary(){
+  const ready = Object.keys(voiceUrls).length;
+  if(ready===90) return '🎙️ Voix : 90/90 enregistrements prêts, fonctionne même hors ligne.';
+  if(ready===0) return '🎙️ Aucun enregistrement trouvé dans le dossier voix : la voix de l\'appareil prend le relais.';
+  const missing = [...voiceMissing].sort((a,b)=>a-b);
+  const list = missing.length>8 ? missing.slice(0,8).join(', ')+'...' : missing.join(', ');
+  return `🎙️ Voix : ${ready}/90 enregistrements prêts. Manquants (voix de l'appareil) : ${list}`;
+}
+
+async function preloadAllVoices(){
+  if(!voiceOn || voicePreloadStarted) return;
+  if(voiceMode === 'direct'){
+    voiceStatusEl.textContent = 'Ouvert en fichier local : les voix sont lues directement depuis le dossier voix.';
+    return;
+  }
+  voicePreloadStarted = true;
+  voiceStatusEl.textContent = '🎙️ Chargement des voix...';
+  const nums = Array.from({length:90}, (_,i)=>i+1);
+  let networkFailures = 0;
+  async function loadOne(n){
+    try{
+      const res = await fetch(`voix/${n}.mp3`);
+      if(!res.ok) throw new Error('absent');
+      const blob = await res.blob();
+      if(blob.size < 200) throw new Error('vide');
+      voiceUrls[n] = URL.createObjectURL(blob);
+    } catch(e){
+      if(e instanceof TypeError) networkFailures++;
+      voiceMissing.add(n);
+    }
+  }
+  // 6 téléchargements en parallèle
+  for(let i=0;i<nums.length;i+=6){
+    await Promise.all(nums.slice(i,i+6).map(loadOne));
+    voiceStatusEl.textContent = `🎙️ Chargement des voix... ${Math.min(i+6,90)}/90`;
+  }
+  // fetch impossible (navigateur trop strict) : on retombe sur la lecture directe
+  if(networkFailures===90){ voiceMode = 'direct'; voiceMissing.clear(); voiceStatusEl.textContent = ''; return; }
+  voiceStatusEl.textContent = voiceSummary();
+}
+
+// Pendant l'animation de tirage (~2 s), prépare la source audio
+let voicePendingFallback = false;
+function preloadVoice(num){
+  voicePendingFallback = false;
+  if(!voiceOn) return;
+  stopVoice();
+  if(voiceMode === 'preload'){
+    if(voiceUrls[num]){ ttsAudio.onerror = null; ttsAudio.src = voiceUrls[num]; ttsAudio.load(); }
+    else voicePendingFallback = true;
+    return;
+  }
+  ttsAudio.onerror = () => {
+    voicePendingFallback = true;
+    voiceStatusEl.textContent = `Fichier voix/${num}.mp3 introuvable, voix de l'appareil utilisée.`;
+  };
+  ttsAudio.src = `voix/${num}.mp3`;
+  ttsAudio.load();
+}
+
+function commitVoice(num, expr){
+  if(!voiceOn) return;
+  const text = expr ? `${num}. ${expr}` : `${num}`;
+  if(voicePendingFallback){ playDeviceVoice(text); return; }
+  const p = ttsAudio.play();
+  if(p && p.catch) p.catch(() => playDeviceVoice(text));
+}
+
+/* ---------- Modales ---------- */
+function openModal(modal){ modal.classList.add('open'); }
+function closeModal(modal){ modal.classList.remove('open'); }
+function closeAllModals(){ allModals.forEach(closeModal); }
+function anyModalOpen(){ return allModals.some(m => m.classList.contains('open')); }
+
+document.getElementById('rulesToggle').addEventListener('click', () => openModal(rulesModalBackdrop));
+document.getElementById('rulesModalClose').addEventListener('click', () => closeModal(rulesModalBackdrop));
+rulesModalBackdrop.addEventListener('click', (e) => { if(e.target === rulesModalBackdrop) closeModal(rulesModalBackdrop); });
+
+document.getElementById('journalToggle').addEventListener('click', () => { renderLog(); openModal(journalModalBackdrop); });
+document.getElementById('journalModalClose').addEventListener('click', () => closeModal(journalModalBackdrop));
+journalModalBackdrop.addEventListener('click', (e) => { if(e.target === journalModalBackdrop) closeModal(journalModalBackdrop); });
+
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeAllModals(); });
+
+/* ---------- Joueurs & classement ---------- */
+let players = [];
+const AVATAR_COLORS = ['#2563eb','#0891b2','#7c3aed','#db2777','#d97706','#16a34a','#dc2626','#4f46e5'];
+
+function loadPlayers(){
+  const saved = storeGet('loto_players', []);
+  players = Array.isArray(saved) ? saved.filter(p => p && typeof p.name === 'string') : [];
+  players.forEach(p => { p.wins = p.wins || { quine:0, doubleQuine:0, cartonPlein:0 }; });
+}
+function savePlayers(){ storeSet('loto_players', players); }
+
+function colorFor(name){
+  let hash = 0;
+  for(let i=0;i<name.length;i++){ hash = name.charCodeAt(i) + ((hash<<5)-hash); }
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
+function initials(name){
+  return name.trim().split(/\s+/).map(w => w[0]).slice(0,2).join('');
+}
+
+function avatarHTML(player, size){
+  if(player.photo && /^data:image\//.test(player.photo)){
+    return `<img class="avatar" alt="" src="${escapeHtml(player.photo)}" style="width:${size}px;height:${size}px;">`;
+  }
+  return `<div class="avatar" style="width:${size}px;height:${size}px;background:${colorFor(player.name)};font-size:${Math.round(size*0.4)}px;">${escapeHtml(initials(player.name))}</div>`;
+}
+
+function readAndResizeImage(file, maxSize, callback){
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width*scale);
+      canvas.height = Math.round(img.height*scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      callback(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => callback(null);
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Barème du classement : quine 1 pt, double quine 2 pts, carton plein 3 pts
+function pointsFor(player){
+  const w = player.wins || {};
+  return (w.quine||0)*1 + (w.doubleQuine||0)*2 + (w.cartonPlein||0)*3;
+}
+
+function renderLeaderboard(){
+  if(players.length===0){
+    leaderboardEl.innerHTML = '<div class="empty-hint">Ajoute des joueurs (👥 Joueurs) pour suivre le classement.</div>';
+    return;
+  }
+  const sorted = [...players].sort((a,b) => pointsFor(b)-pointsFor(a));
+  const topScore = pointsFor(sorted[0]);
+  leaderboardEl.innerHTML = sorted.map(p => {
+    const pts = pointsFor(p);
+    const isLeader = pts===topScore && topScore>0;
+    return `<div class="player-chip${isLeader?' leader':''}">
+      ${isLeader ? '<span class="crown">👑</span>' : ''}
+      ${avatarHTML(p, 24)}
+      <span class="name">${escapeHtml(p.name)}</span>
+      <span class="points">${pts} pt${pts>1?'s':''}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderPlayersModalList(){
+  playersEmptyHintEl.style.display = players.length===0 ? 'block' : 'none';
+  playersManageListEl.innerHTML = players.map(p => {
+    const w = p.wins || {};
+    const pts = pointsFor(p);
+    return `
+    <div class="player-row">
+      ${avatarHTML(p, 36)}
+      <div style="flex:1; min-width:0;">
+        <div class="name">${escapeHtml(p.name)}</div>
+        <div class="badges">🎯 ${w.quine||0} · 🎯🎯 ${w.doubleQuine||0} · 🏆 ${w.cartonPlein||0}, ${pts} pt${pts>1?'s':''}</div>
+      </div>
+      <button data-remove="${escapeHtml(p.id)}" aria-label="Retirer">✕</button>
+    </div>`;
+  }).join('');
+  playersManageListEl.querySelectorAll('[data-remove]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-remove');
+      if(!confirm('Retirer ce joueur et ses scores ?')) return;
+      players = players.filter(p => p.id !== id);
+      savePlayers();
+      renderPlayersModalList();
+      renderLeaderboard();
+    });
+  });
+}
+
+function createPlayer(name, photo){
+  players.push({
+    id: 'p' + Date.now() + Math.random().toString(36).slice(2,6),
+    name, photo,
+    wins: { quine:0, doubleQuine:0, cartonPlein:0 }
+  });
+  savePlayers();
+  renderPlayersModalList();
+  renderLeaderboard();
+}
+
+document.getElementById('addPlayerBtn').addEventListener('click', () => {
+  const name = playerNameInput.value.trim();
+  if(!name) return;
+  const file = playerPhotoInput.files[0];
+  const done = () => { playerNameInput.value=''; playerPhotoInput.value=''; playerNameInput.focus(); };
+  if(file){
+    readAndResizeImage(file, 160, (dataUrl) => { createPlayer(name, dataUrl); done(); });
+  } else {
+    createPlayer(name, null); done();
+  }
+});
+playerNameInput.addEventListener('keydown', (e) => {
+  if(e.key==='Enter') document.getElementById('addPlayerBtn').click();
+});
+
+document.getElementById('playersToggle').addEventListener('click', () => { renderPlayersModalList(); openModal(playersModalBackdrop); });
+document.getElementById('playersModalClose').addEventListener('click', () => closeModal(playersModalBackdrop));
+playersModalBackdrop.addEventListener('click', (e) => { if(e.target===playersModalBackdrop) closeModal(playersModalBackdrop); });
+
+/* ---------- Sélecteur de gagnant ---------- */
+let currentMilestone = null;
+
+function openWinnerPicker(key, label){
+  currentMilestone = { key, label };
+  winnerModalTitleEl.textContent = `Qui a la ${label.toLowerCase()} ?`;
+  if(players.length===0){
+    winnerGridEl.innerHTML = '<div class="empty-hint">Aucun joueur enregistré. Ajoute des joueurs via 👥 Joueurs, ou continue sans attribution.</div>';
+  } else {
+    winnerGridEl.innerHTML = players.map(p => `
+      <div class="winner-card" data-id="${escapeHtml(p.id)}">
+        ${avatarHTML(p, 48)}
+        <span class="name">${escapeHtml(p.name)}</span>
+      </div>
+    `).join('');
+    winnerGridEl.querySelectorAll('.winner-card').forEach(card => {
+      card.addEventListener('click', () => {
+        recordWin(players.find(p => p.id === card.getAttribute('data-id')));
+      });
+    });
+  }
+  openModal(winnerModalBackdrop);
+}
+
+function recordWin(player){
+  if(!currentMilestone) return;
+  const { key, label } = currentMilestone;
+  if(player){
+    player.wins[key] = (player.wins[key]||0) + 1;
+    savePlayers();
+    addLog(`Manche ${manche}, ${label} remportée par ${player.name} après ${drawn.length} numéros tirés.`);
+    renderLeaderboard();
+  } else {
+    addLog(`Manche ${manche}, ${label} annoncée après ${drawn.length} numéros tirés.`);
+  }
+  if(key === 'cartonPlein') confetti();
+  currentMilestone = null;
+  closeModal(winnerModalBackdrop);
+}
+
+document.getElementById('winnerModalClose').addEventListener('click', () => closeModal(winnerModalBackdrop));
+document.getElementById('winnerSkipBtn').addEventListener('click', () => recordWin(null));
+winnerModalBackdrop.addEventListener('click', (e) => { if(e.target===winnerModalBackdrop) closeModal(winnerModalBackdrop); });
+
+/* ---------- Jeu ---------- */
+let spinning = false;
+
+// Empêche le PC relié à la télé de se mettre en veille pendant la partie
+let wakeLock = null;
+async function keepAwake(){
+  try{
+    if('wakeLock' in navigator && !wakeLock){
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible' && drawn.length>0) keepAwake(); });
+
+function drawNumber(){
+  if(bag.length===0 || spinning) return;
+  spinning = true;
+  updateUI();
+  keepAwake();
+
+  // Le numéro final est tiré tout de suite ; seule son apparition est retardée par l'animation.
+  const idx = Math.floor(Math.random()*bag.length);
+  const num = bag[idx];
+  preloadVoice(num);
+
+  placeholderEl.style.display = 'none';
+  expressionEl.classList.remove('show');
+  expressionEl.textContent = '';
+  ballEl.classList.remove('show','landed');
+  ballEl.classList.add('spinning');
+
+  const delays = [45,45,50,55,65,75,90,110,135,165,205,255,320,400];
+  let step = 0;
+  function tick(){
+    ballNumEl.textContent = 1 + Math.floor(Math.random()*90);
+    step++;
+    if(step < delays.length) setTimeout(tick, delays[step]);
+    else finishDraw(idx, num);
+  }
+  tick();
+}
+
+function finishDraw(idx, num){
+  bag.splice(idx,1);
+  drawn.push(num);
+  document.getElementById('cell-'+num).classList.add('on');
+
+  ballEl.classList.remove('spinning');
+  ballNumEl.textContent = num;
+  ballEl.classList.add('show','landed');
+  setTimeout(() => ballEl.classList.remove('landed'), 650);
+
+  const expr = EXPRESSIONS[num] || '';
+  expressionEl.textContent = expr;
+  expressionEl.classList.toggle('show', !!expr);
+
+  commitVoice(num, expr);
+  spinning = false;
+  updateUI();
+  saveGame();
+}
+
+function undoLast(){
+  if(drawn.length===0 || spinning) return;
+  stopVoice();
+  const num = drawn.pop();
+  bag.push(num);
+  document.getElementById('cell-'+num).classList.remove('on');
+  addLog(`Manche ${manche}, tirage du ${num} annulé.`);
+  showLastBall();
+  updateUI();
+  saveGame();
+}
+
+function renderLog(){
+  logEl.innerHTML = logEntries.length
+    ? logEntries.map(e => `<div>${escapeHtml(e)}</div>`).join('')
+    : '<div>Rien pour l\'instant.</div>';
+}
+function addLog(text){
+  const time = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  logEntries.unshift(`[${time}] ${text}`);
+  renderLog();
+  saveGame();
+}
+
+drawBtn.addEventListener('click', drawNumber);
+undoBtn.addEventListener('click', undoLast);
+document.getElementById('quineBtn').addEventListener('click', () => openWinnerPicker('quine','Quine'));
+document.getElementById('doubleQuineBtn').addEventListener('click', () => openWinnerPicker('doubleQuine','Double quine'));
+document.getElementById('cartonBtn').addEventListener('click', () => openWinnerPicker('cartonPlein','Carton plein'));
+
+newMancheBtn.addEventListener('click', () => {
+  if(spinning) return;
+  if(drawn.length>0 && !confirm(`Terminer la manche ${manche} (${drawn.length} numéros sortis) et repartir avec un sac neuf ?`)) return;
+  stopVoice();
+  addLog(`Manche ${manche} terminée après ${drawn.length} numéros tirés.`);
+  manche++;
+  initManche();
+});
+
+resetBtn.addEventListener('click', () => {
+  if(spinning) return;
+  if(!confirm('Réinitialiser toute la soirée (manches, journal et scores compris) ? Les joueurs enregistrés resteront disponibles, avec un score remis à zéro.')) return;
+  stopVoice();
+  manche = 1;
+  logEntries = [];
+  renderLog();
+  players.forEach(p => { p.wins = { quine:0, doubleQuine:0, cartonPlein:0 }; });
+  savePlayers();
+  renderLeaderboard();
+  initManche();
+});
+
+document.getElementById('fullscreenBtn').addEventListener('click', () => {
+  if(!document.fullscreenElement){ document.documentElement.requestFullscreen().catch(()=>{}); }
+  else { document.exitFullscreen(); }
+});
+
+// Raccourcis clavier : uniquement sur l'onglet Tirage, jamais pendant une saisie
+document.addEventListener('keydown', (e) => {
+  if(anyModalOpen() || currentView !== 'tirage') return;
+  const tag = (e.target && e.target.tagName) || '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if(e.code==='Space' && !drawBtn.disabled){ e.preventDefault(); drawNumber(); }
+  if(e.code==='Backspace' && !undoBtn.disabled){ e.preventDefault(); undoLast(); }
+});
+
+/* =====================================================================
+   CARTONS
+   9 colonnes à tranches fixes, 3 lignes, 15 numéros (5 par ligne, 1 à 3 par
+   colonne, triés). Algorithme d'origine, validé par simulation.
+   ===================================================================== */
+const GRID_COLUMNS = [
+  {min:1,max:9}, {min:10,max:19}, {min:20,max:29}, {min:30,max:39}, {min:40,max:49},
+  {min:50,max:59}, {min:60,max:69}, {min:70,max:79}, {min:80,max:90}
+];
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function generateGrid(){
+  // Chaque colonne reçoit une ligne "de base" (jamais 0 numéro), 3 colonnes de base par ligne.
+  const cols = shuffle([0,1,2,3,4,5,6,7,8]);
+  const groups = [cols.slice(0,3), cols.slice(3,6), cols.slice(6,9)];
+  const filled = [Array(9).fill(false), Array(9).fill(false), Array(9).fill(false)];
+  for(let r=0;r<3;r++){ groups[r].forEach(c => { filled[r][c] = true; }); }
+  // 2 numéros de plus par ligne, pris parmi les colonnes dont ce n'est pas la ligne de base.
+  for(let r=0;r<3;r++){
+    const otherCols = [];
+    for(let rr=0;rr<3;rr++){ if(rr!==r) otherCols.push(...groups[rr]); }
+    shuffle(otherCols).slice(0,2).forEach(c => { filled[r][c] = true; });
+  }
+  const grid = [Array(9).fill(null), Array(9).fill(null), Array(9).fill(null)];
+  for(let c=0;c<9;c++){
+    const rows = [0,1,2].filter(r => filled[r][c]);
+    const { min, max } = GRID_COLUMNS[c];
+    const pool = [];
+    for(let n=min;n<=max;n++) pool.push(n);
+    const chosen = shuffle(pool).slice(0, rows.length).sort((a,b)=>a-b);
+    rows.forEach((r,i) => { grid[r][c] = chosen[i]; });
+  }
+  return grid;
+}
+
+function generateUniqueGrids(count){
+  const grids = [];
+  const seen = new Set();
+  let attempts = 0;
+  while(grids.length < count && attempts < count*50){
+    attempts++;
+    const g = generateGrid();
+    const key = g.flat().join(',');
+    if(seen.has(key)) continue;
+    seen.add(key);
+    grids.push(g);
+  }
+  return grids;
+}
+
+function renderGridTable(grid){
+  const rows = grid.map(row => {
+    const cells = row.map(v => `<td class="${v===null?'empty':''}">${v===null?'':v}</td>`).join('');
+    return `<tr>${cells}</tr>`;
+  }).join('');
+  return `<table class="loto-card-table">${rows}</table>`;
+}
+
+const MAX_GRIDS = 500;
+let currentGrids = [];
+let currentLabels = [];
+
+const playersCountInput = document.getElementById('playersCountInput');
+const perPlayerInput = document.getElementById('perPlayerInput');
+const useNamesInput = document.getElementById('useNamesInput');
+const useNamesWrap = document.getElementById('useNamesWrap');
+const totalNoteEl = document.getElementById('totalNote');
+const resultsPanel = document.getElementById('resultsPanel');
+const gridsGridEl = document.getElementById('gridsGrid');
+const gridsCountLabelEl = document.getElementById('gridsCountLabel');
+const printAreaEl = document.getElementById('printArea');
+
+function clampInt(v, min, max, def){
+  let n = parseInt(v, 10);
+  if(!Number.isFinite(n)) n = def;
+  return Math.min(max, Math.max(min, n));
+}
+
+function updateTotalNote(){
+  const nP = clampInt(playersCountInput.value, 1, 200, 10);
+  const per = clampInt(perPlayerInput.value, 1, 20, 1);
+  const total = Math.min(MAX_GRIDS, nP*per);
+  const sheets = Math.ceil(total/4);
+  totalNoteEl.textContent = `${total} carton${total>1?'s':''} au total, soit ${sheets} feuille${sheets>1?'s':''} A4.` + (nP*per > MAX_GRIDS ? ` (limité à ${MAX_GRIDS})` : '');
+}
+
+// Propose par défaut le nombre de joueurs enregistrés
+function refreshGeneratorDefaults(){
+  useNamesWrap.style.display = players.length ? 'flex' : 'none';
+  if(!players.length) useNamesInput.checked = false;
+  if(useNamesInput.checked) playersCountInput.value = players.length;
+  playersCountInput.disabled = useNamesInput.checked;
+  updateTotalNote();
+}
+useNamesInput.addEventListener('change', () => {
+  if(useNamesInput.checked) playersCountInput.value = players.length;
+  refreshGeneratorDefaults();
+});
+playersCountInput.addEventListener('input', updateTotalNote);
+perPlayerInput.addEventListener('input', updateTotalNote);
+
+function buildLabels(nP, per, useNames){
+  const labels = [];
+  for(let p=0;p<nP;p++){
+    const who = useNames && players[p] ? players[p].name : `Joueur ${p+1}`;
+    for(let k=0;k<per;k++){
+      if(labels.length >= MAX_GRIDS) return labels;
+      labels.push(per>1 ? `${who} · ${k+1}/${per}` : who);
+    }
+  }
+  return labels;
+}
+
+function saveGrids(){
+  storeSet('loto_grids_v1', {
+    grids: currentGrids, labels: currentLabels,
+    players: playersCountInput.value, perPlayer: perPlayerInput.value, useNames: useNamesInput.checked
+  });
+}
+
+function renderGrids(){
+  const n = currentGrids.length;
+  gridsCountLabelEl.textContent = `${n} carton${n>1?'s':''}, tous uniques`;
+  gridsGridEl.innerHTML = currentGrids.map((g,i) => `
+    <div class="loto-card">
+      <div class="loto-card-header">
+        <span class="brand">🎱 Loto</span>
+        <input class="label" type="text" data-index="${i}" value="${escapeHtml(currentLabels[i] || `Carton n°${i+1}`)}">
+      </div>
+      ${renderGridTable(g)}
+    </div>
+  `).join('');
+  resultsPanel.style.display = n ? 'block' : 'none';
+}
+
+gridsGridEl.addEventListener('input', (e) => {
+  const i = e.target && e.target.getAttribute('data-index');
+  if(i === null || i === undefined) return;
+  currentLabels[+i] = e.target.value;
+  saveGrids();
+});
+
+function generateAndRender(){
+  if(currentGrids.length && !confirm('Remplacer les cartons actuels par un nouveau lot ? (les cartons déjà imprimés ne correspondront plus à ceux affichés ici)')) return;
+  const useNames = useNamesInput.checked && players.length>0;
+  const nP = useNames ? players.length : clampInt(playersCountInput.value, 1, 200, 10);
+  const per = clampInt(perPlayerInput.value, 1, 20, 1);
+  playersCountInput.value = nP;
+  perPlayerInput.value = per;
+  currentLabels = buildLabels(nP, per, useNames);
+  currentGrids = generateUniqueGrids(currentLabels.length);
+  renderGrids();
+  saveGrids();
+}
+
+function printGrids(){
+  const perSheet = 4;
+  const labels = currentGrids.map((_, i) => (currentLabels[i] || '').trim() || `Carton n°${i+1}`);
+  const sheets = [];
+  for(let i=0;i<currentGrids.length;i+=perSheet){
+    const sheetCards = currentGrids.slice(i, i+perSheet).map((g,j) => `
+      <div class="loto-card">
+        <div class="loto-card-header"><span class="label-text">${escapeHtml(labels[i+j])}</span></div>
+        ${renderGridTable(g)}
+      </div>
+    `);
+    sheets.push(`<div class="print-sheet">${sheetCards.join('')}</div>`);
+  }
+  printAreaEl.innerHTML = sheets.join('');
+  window.print();
+}
+
+document.getElementById('generateBtn').addEventListener('click', generateAndRender);
+document.getElementById('regenBtn').addEventListener('click', generateAndRender);
+document.getElementById('printBtn').addEventListener('click', printGrids);
+
+(function restoreGrids(){
+  const s = storeGet('loto_grids_v1', null);
+  if(!s || !Array.isArray(s.grids)) return;
+  currentGrids = s.grids;
+  currentLabels = Array.isArray(s.labels) ? s.labels.map(String) : [];
+  if(s.players) playersCountInput.value = s.players;
+  if(s.perPlayer) perPlayerInput.value = s.perPlayer;
+  useNamesInput.checked = !!s.useNames;
+  renderGrids();
+})();
+
+/* =====================================================================
+   Démarrage
+   ===================================================================== */
+loadPlayers();
+renderLeaderboard();
+if(loadGame()){
+  renderBoardState();
+  mancheLabelEl.textContent = 'Manche '+manche;
+  showLastBall();
+  updateUI();
+  renderLog();
+  toast(`Partie reprise : manche ${manche}, ${drawn.length} numéro${drawn.length>1?'s':''} sorti${drawn.length>1?'s':''}.`);
+} else {
+  initManche();
+  renderLog();
+}
+refreshGeneratorDefaults();
+fitBoard();
+preloadAllVoices();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
